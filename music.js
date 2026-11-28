@@ -63,6 +63,47 @@
     return loop;
   }
 
+  const effects = {
+    collision: {level: 0.8},
+    escape: {level: 0.65}
+  };
+  let activeEffect;
+
+  function loadEffect(name, effect) {
+    effect.buffer ??= fetch('./' + name + '.mp3')
+      .then(response => {
+        if (!response.ok) throw new Error('Could not load sound effect');
+        return response.arrayBuffer();
+      })
+      .then(data => context.decodeAudioData(data))
+      .catch(() => {
+        effect.buffer = undefined;
+        return null;
+      });
+    return effect.buffer;
+  }
+
+  document.addEventListener('gravity-sound', async ({detail: name}) => {
+    if (!enabled || context?.state !== 'running' || activeEffect) return;
+    const effect = effects[name];
+    const request = playbackRequest;
+    const buffer = await loadEffect(name, effect);
+    if (!buffer || !enabled || request !== playbackRequest || activeEffect) return;
+
+    const clip = context.createBufferSource();
+    const effectGain = context.createGain();
+    clip.buffer = buffer;
+    effectGain.gain.value = effect.level * Number(volume.value) / 100;
+    clip.connect(effectGain).connect(context.destination);
+    activeEffect = clip;
+    clip.onended = () => {
+      if (activeEffect === clip) activeEffect = undefined;
+      clip.disconnect();
+      effectGain.disconnect();
+    };
+    clip.start();
+  });
+
   async function startMusic() {
     const request = ++playbackRequest;
     status.hidden = true;
@@ -78,6 +119,7 @@
       if (!enabled || request !== playbackRequest) return;
 
       clearTimeout(stopTimer);
+      for (const [name, effect] of Object.entries(effects)) void loadEffect(name, effect);
       if (!source) {
         bufferPromise ??= fetch('./deep-space-drift.m4a').then(async response => {
           if (!response.ok) throw new Error('Could not load music');
@@ -116,6 +158,8 @@
 
     ++playbackRequest;
     status.hidden = true;
+    activeEffect?.stop();
+    activeEffect = undefined;
     if (!source) return;
     fadeTo(0, 0.45);
     stopTimer = setTimeout(() => {

@@ -1,4 +1,4 @@
-<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080e1b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Gravity Lab 0.7.16</title><style>
+<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080e1b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Gravity Lab 0.7.17</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overscroll-behavior:none;background:#080e1b;color:#e8efff;font:14px system-ui}body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);overflow:hidden}header,.row{display:flex;align-items:center;gap:6px;margin:5px 0}header{justify-content:space-between}header strong{font-size:20px}small,output{color:#a9bad3}canvas{flex:1;min-height:100px;width:100%;touch-action:none;background:#030711;border-radius:12px}button,select{background:#202e45;color:inherit;border:1px solid #394b65;border-radius:8px;padding:9px;font:inherit;min-width:0}button.active{background:#285e9e} .row>*{flex:1} .panel{background:#111d30;border-radius:10px;padding:7px}label{display:grid;grid-template-columns:70px 1fr 58px;align-items:center;gap:6px;min-height:30px}input{width:100%;min-width:0;accent-color:#79baff}output{text-align:right;font-variant-numeric:tabular-nums} [hidden]{display:none!important}#stats{display:flex;justify-content:space-between;font-size:11px;color:#a9bad3;padding:5px}#objects{overflow:auto}#objects button{white-space:nowrap}#play{background:#2867b2} .hint{font-size:11px;color:#a9bad3}header .header-actions{display:flex;align-items:center;gap:6px}
 #music-toggle{padding:5px 8px}#music-toggle svg{display:block;width:18px;height:18px}#music-toggle[aria-pressed="false"] .sound-waves,#music-toggle[aria-pressed="true"] .sound-off{display:none}
 #undo:disabled{opacity:.45}
@@ -18,9 +18,53 @@ button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px soli
 #lab select{width:100%;min-height:44px}
 #lab button{min-height:44px}
 #lab .challenge-list{display:grid;gap:6px}
-</style></head><body><header><strong>Gravity Lab <small>0.7.16</small></strong><div class="header-actions"><button id="music-toggle" type="button" aria-label="Lyd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m16 10 4 4m0-4-4 4"/></svg></button><button id="hide">Skjul panel</button></div></header><canvas id="space"></canvas><section id="challenge-box" class="panel" hidden><strong id="challenge-title"></strong> <span id="challenge-record" class="hint"></span><div id="challenge-status" class="hint" aria-live="polite"></div><button id="challenge-retry" hidden>Prøv igjen</button></section><div id="active-experiment"></div><p id="opening-hint" class="hint" hidden>Se etter en kollisjon og et objekt som unnslipper.</p><div id="stats"></div><div class="row" id="main-actions"><button id="play">▶ Start</button><button id="open-experiments" type="button" aria-expanded="false" aria-controls="lab">Forsøk</button></div><div class="row" id="edit-actions"><button id="reset">Til start</button><button id="add">＋ Objekt</button><button id="undo" type="button" disabled>Angre</button></div><div id="panel"><div class="row" id="tabs"><button data-tab="object" class="active">Objekt</button><button data-tab="physics">Fysikk</button></div><section class="panel" id="object"><div class="row" id="objects"></div><label>Masse<input id="mass" type="range" min="1" max="500"><output id="mv"></output></label><label>Fart<input id="speed" type="range" min="0" max="60" step=".01"><output id="sv"></output></label><label>Retning<input id="angle" type="range" min="0" max="360" step=".1"><output id="av"></output></label><div class="row"><button id="remove">Fjern valgt</button></div><div class="hint">Dra objektet eller pilspissen for å redigere. Dra tomrom for å flytte utsnittet. Bruk to fingre eller rullehjulet for å zoome før start eller i pause.</div></section><section class="panel" id="physics" hidden><label>Radius<input id="physical" type="range" min="1" max="100" value="10"><output id="rv">10%</output></label><div class="row"><button id="collision">Kollisjon: på</button><button id="real">Fysisk størrelse: av</button></div><div class="hint">Velocity Verlet · Adaptivt tidssteg · Forenklede enheter</div></section><section class="panel" id="lab" hidden><div class="experiment-group"><h2>Ferdige forsøk</h2><select id="preset" aria-label="Velg ferdig forsøk"><option value="" selected disabled>Velg forsøk</option><option value="intro">Kollisjon og unnslipning</option><option value="binary">Stjerne og planet</option><option value="moving">Solsystem i bevegelse</option><option value="equal">Dobbeltstjerne</option><option value="three">Trelegemeproblem</option><option value="eight">Åttetallsbane</option><option value="imperfect-eight">Uperfekt åttetall</option><option value="flyby">Nærpassering</option><option value="fall">Fritt fall</option><option value="solar">Solsystemet</option><option value="regulus">Regulus</option><option value="dance">Ny dansepartner</option><option value="jupiter">Jupiter og fire måner</option><option value="sirius">Sirius A og B</option></select><div id="preset-description" class="hint" hidden></div></div><details class="experiment-group"><summary>Utfordringer</summary><div class="challenge-list"><button id="challenge-orbit">Perfekt bane</button><button id="challenge-stars">Tre stjerner, ingen kollisjon</button></div></details><details class="experiment-group"><summary>Mine forsøk</summary><select id="saved-presets" aria-label="Velg lagret forsøk" hidden></select><div class="row"><button id="save">Lagre forsøk</button><button id="export-saved" hidden>Kopier lagret forsøk</button></div><div id="notice" class="hint" role="status"></div><textarea id="export-data" aria-label="Forsøksdata" rows="3" style="width:100%" readonly hidden></textarea></details><details class="hint experiment-group"><summary>Lydkreditering</summary><p class="hint">Bakgrunnsmusikken er synthesizert for Gravity Lab uten eksterne samples og kan gjenbrukes under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p><p class="hint">Kollisjon: <a href="https://freesound.org/people/unfa/sounds/259300/">Huge Explosion</a> av unfa (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>), klippet og dempet. Unnslipning: <a href="https://freesound.org/people/Leadershinji/sounds/701509/">Pilot_EscapeVeloci.wav</a> av Leadershinji (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), filtrert, dempet og konvertert til mono MP3. Originalfilen krediterer også Georg Scharfenberg og Sascha Knieling.</p></details></section></div><label>Volum<input id="music-volume" type="range" min="0" max="100" value="30"><output id="music-level" for="music-volume">30 %</output></label><div id="music-status" class="hint" role="status" hidden></div><label>Tid<input id="time" type="range" min=".25" max="8" step=".25" value="1"><output id="tv">1×</output></label><script>
+#mass-row{display:grid;align-items:center;gap:6px;grid-template-columns:70px 1fr minmax(72px,6rem)}
+#mass-row label{display:block;min-height:0}#mass-value{color:inherit;background:#0d1727;border:1px solid #394b65;border-radius:6px;padding:5px;text-align:right;font:inherit;font-variant-numeric:tabular-nums}
+#mass-unit{display:block;text-align:right;margin-top:2px}
+#earth-view{min-height:44px;margin:2px 0}
+</style></head><body><header><strong>Gravity Lab <small>0.7.17</small></strong><div class="header-actions"><button id="music-toggle" type="button" aria-label="Lyd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m16 10 4 4m0-4-4 4"/></svg></button><button id="hide">Skjul panel</button></div></header><canvas id="space"></canvas><section id="challenge-box" class="panel" hidden><strong id="challenge-title"></strong> <span id="challenge-record" class="hint"></span><div id="challenge-status" class="hint" aria-live="polite"></div><button id="challenge-retry" hidden>Prøv igjen</button></section><div id="active-experiment"></div><p id="opening-hint" class="hint" hidden>Se etter en kollisjon og et objekt som unnslipper.</p><div id="stats"></div><button id="earth-view" type="button" hidden aria-pressed="false">Nærbilde av jorda</button><div class="row" id="main-actions"><button id="play">▶ Start</button><button id="open-experiments" type="button" aria-expanded="false" aria-controls="lab">Forsøk</button></div><div class="row" id="edit-actions"><button id="reset">Til start</button><button id="add">＋ Objekt</button><button id="undo" type="button" disabled>Angre</button></div><div id="panel"><div class="row" id="tabs"><button data-tab="object" class="active">Objekt</button><button data-tab="physics">Fysikk</button></div><section class="panel" id="object"><div class="row" id="objects"></div><div id="mass-row" class="mass-row"><label for="mass">Masse</label><input id="mass" type="range" min="-5" max="6" step=".001"><span><input id="mass-value" type="text" inputmode="decimal" aria-label="Nøyaktig masse" aria-describedby="mass-unit"><small id="mass-unit">sim. enheter</small></span></div><label>Fart<input id="speed" type="range" min="0" max="60" step=".01"><output id="sv"></output></label><label>Retning<input id="angle" type="range" min="0" max="360" step=".1"><output id="av"></output></label><div class="row"><button id="remove">Fjern valgt</button></div><div class="hint">Dra objektet eller pilspissen for å redigere. Dra tomrom for å flytte utsnittet. Bruk to fingre eller rullehjulet for å zoome før start eller i pause.</div></section><section class="panel" id="physics" hidden><label>Radius<input id="physical" type="range" min="1" max="100" value="10"><output id="rv">10%</output></label><div class="row"><button id="collision">Kollisjon: på</button><button id="real">Fysisk størrelse: av</button></div><div class="hint">Velocity Verlet · Adaptivt tidssteg · Forenklede enheter</div></section><section class="panel" id="lab" hidden><div class="experiment-group"><h2>Ferdige forsøk</h2><select id="preset" aria-label="Velg ferdig forsøk"><option value="" selected disabled>Velg forsøk</option><option value="intro">Kollisjon og unnslipning</option><option value="binary">Stjerne og planet</option><option value="moving">Solsystem i bevegelse</option><option value="equal">Dobbeltstjerne</option><option value="three">Trelegemeproblem</option><option value="eight">Åttetallsbane</option><option value="imperfect-eight">Uperfekt åttetall</option><option value="flyby">Nærpassering</option><option value="fall">Fritt fall</option><option value="earth-moon">Sola, jorda og Månen</option><option value="solar">Solsystemet</option><option value="regulus">Regulus</option><option value="dance">Ny dansepartner</option><option value="jupiter">Jupiter og fire måner</option><option value="sirius">Sirius A og B</option></select><div id="preset-description" class="hint" hidden></div></div><details class="experiment-group"><summary>Utfordringer</summary><div class="challenge-list"><button id="challenge-orbit">Perfekt bane</button><button id="challenge-stars">Tre stjerner, ingen kollisjon</button></div></details><details class="experiment-group"><summary>Mine forsøk</summary><select id="saved-presets" aria-label="Velg lagret forsøk" hidden></select><div class="row"><button id="save">Lagre forsøk</button><button id="export-saved" hidden>Kopier lagret forsøk</button></div><div id="notice" class="hint" role="status"></div><textarea id="export-data" aria-label="Forsøksdata" rows="3" style="width:100%" readonly hidden></textarea></details><details class="hint experiment-group"><summary>Lydkreditering</summary><p class="hint">Bakgrunnsmusikken er synthesizert for Gravity Lab uten eksterne samples og kan gjenbrukes under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p><p class="hint">Kollisjon: <a href="https://freesound.org/people/unfa/sounds/259300/">Huge Explosion</a> av unfa (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>), klippet og dempet. Unnslipning: <a href="https://freesound.org/people/Leadershinji/sounds/701509/">Pilot_EscapeVeloci.wav</a> av Leadershinji (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), filtrert, dempet og konvertert til mono MP3. Originalfilen krediterer også Georg Scharfenberg og Sascha Knieling.</p></details></section></div><label>Volum<input id="music-volume" type="range" min="0" max="100" value="30"><output id="music-level" for="music-volume">30 %</output></label><div id="music-status" class="hint" role="status" hidden></div><label>Tid<input id="time" type="range" min=".25" max="8" step=".25" value="1"><output id="tv">1×</output></label><script>
 const $=id=>document.getElementById(id),c=$('space'),ctx=c.getContext('2d'),G=100,eps=.0001,colors=['#ffcb6b','#79baff','#ff829a','#87e2b1','#c9a2ff','#ff9b64','#dce77b','#72e3e6','#a3a4ff'];let init=[],b=[],sel=1,run=false,started=false,t=0,acc=0,last=0,W=360,H=340,base=1,z=1,cx=0,cy=0,returningToAuto=false,collision=true,real=false,history=[],flashes=[],E0=0,Es=1,serial=0,drag=null,pts=new Map(),pinch=null;
-const rad=o=>3+Math.cbrt(o.m)*1.55,phys=o=>rad(o)*+$('physical').value/100,make=(x,y,m,vx,vy,i)=>({x,y,m,vx,vy,id:++serial,color:colors[i%colors.length]});const escapeEvidence = new Map();
+const rad=o=>o.physicalRadius ?? (3+Math.cbrt(o.m)*1.55),phys=o=>(o.physicalRadius === undefined ? rad(o) : 10*o.physicalRadius)*+$('physical').value/100,make=(x,y,m,vx,vy,i)=>({x,y,m,vx,vy,id:++serial,color:colors[i%colors.length]});const escapeEvidence = new Map();
+
+const earthMass = 0.1;
+let massUnit = 1;
+let earthCloseup = false;
+
+function earthPair() {
+  return b.filter(body => body.earthMoonRole);
+}
+
+function syncEarthView() {
+  const button = $('earth-view');
+  button.hidden = earthPair().length !== 2;
+  if (button.hidden) earthCloseup = false;
+  button.textContent = earthCloseup ? 'Vis hele systemet' : 'Nærbilde av jorda';
+  button.setAttribute('aria-pressed', String(earthCloseup));
+}
+
+function earthViewCamera() {
+  const [earth, moon] = earthPair();
+  if (!earth || !moon) {
+    syncEarthView();
+    return;
+  }
+  cx = earth.x;
+  cy = earth.y;
+  z = Math.min(W,H)*0.32/(base*Math.max(3.1,Math.hypot(earth.x-moon.x,earth.y-moon.y)));
+}
+
+$('earth-view').onclick = () => {
+  earthCloseup = !earthCloseup;
+  syncEarthView();
+  if (earthCloseup) earthViewCamera();
+  else {
+    const focus = target();
+    cx = focus.x;
+    cy = focus.y;
+    z = zoomToFit(focus,0.12,1);
+  }
+  returningToAuto = false;
+};
 
 const escapeCameraDelay = 10;
 const escapeAlertDelay = 2;
@@ -115,6 +159,10 @@ function easedEscapeTime(elapsed, framed) {
 }
 
 function updateCamera(elapsed) {
+  if (earthCloseup) {
+    earthViewCamera();
+    if (earthCloseup) return;
+  }
   const framed = cameraBodies();
   const eased = easedEscapeTime(elapsed, framed);
   if (!framed.length) return;
@@ -163,6 +211,8 @@ function rebuild(keep=false, preserveEscape=false) {
     z = zoomToFit(focus,0.12,1);
     returningToAuto = false;
   }
+  if (earthCloseup) earthViewCamera();
+  syncEarthView();
   resetChallengeAttempt();
 }
 // Place two groups on an orbit around their shared barycentre.
@@ -195,6 +245,19 @@ const skyPresets = {
       {...namedBody('Planet i bane', 7, 1), y:85, vx:-18},
       {...namedBody('Forbipasserende', 2, 3), x:245, y:-120, vx:-23}
     ]
+  },
+  'earth-moon': {
+    description: 'Sola, jorda og Månen med omtrentlige virkelige masse- og avstandsforhold og sirkulære startbaner. Velg Nærbilde av jorda for å se Månen gå i bane. Objektmarkørene er forstørret.',
+    physical:10,
+    collision:true,
+    massUnit:earthMass,
+    bodies: () => {
+      const sun = {...namedBody('Sola',332946*earthMass,0),physicalRadius:5.58};
+      const earth = {...namedBody('Jorda',earthMass,1),physicalRadius:0.0511,earthMoonRole:'earth'};
+      const moon = {...namedBody('Månen',0.0123*earthMass,4),physicalRadius:0.0139,earthMoonRole:'moon'};
+      const pair = pairOnOrbit([earth],[moon],1200*384400/149597870,1.2);
+      return pairOnOrbit([sun],pair,1200,0.3);
+    }
   },
   solar: {
     description: 'Solen og de åtte planetene i riktig rekkefølge. Banene starter nesten sirkulære. Avstandene er komprimert og planetmassene overdrevet for å få plass til hele systemet.',
@@ -287,7 +350,7 @@ function orbitSample() {
 
 function updateChallengeControls() {
   const playingChallenge = Boolean(challenge);
-  for (const id of ['add','remove','mass','collision','physical']) $(id).disabled = playingChallenge;
+  for (const id of ['add','remove','mass','mass-value','collision','physical']) $(id).disabled = playingChallenge;
   $('challenge-box').hidden = !playingChallenge;
   $('challenge-retry').hidden = !challenge?.finished;
   if (playingChallenge) {
@@ -432,7 +495,7 @@ $('challenge-retry').onclick = () => {
   tab('object');
 };
 
-function preset(p){showExperiment(experimentNames.get(p));describePreset(p);clearUndo();chooseSavedExport(null);leaveChallenge();run=started=false;sel=1;if(skyPresets[p]){const setup=skyPresets[p];init=setup.bodies();sel=0;if(setup.physical!==undefined){$('physical').value=setup.physical;$('rv').textContent=setup.physical+'%';collision=setup.collision;toggle('collision',collision,'Kollisjon')}}else if(p==='equal'){let v=Math.sqrt(G*250/260);init=[make(-65,0,250,0,-v,0),make(65,0,250,0,v,1)]}else if(p==='three')init=[make(-75,25,200,3.42,9.4,0),make(75,25,200,3.42,-9.4,1),make(0,-85,150,-7,0,2)];else if(p==='eight'){let L=100,v=Math.sqrt(G*100/L);init=[make(-.97000436*L,.24308753*L,100,.466203685*v,.43236573*v,0),make(.97000436*L,-.24308753*L,100,.466203685*v,.43236573*v,1),make(0,0,100,-.93240737*v,-.86473146*v,2)]}else if(p==='flyby')init=[make(0,0,300,0,0,0),make(-125,55,2,24,0,1)];else if(p==='fall')init=[make(-70,0,250,0,0,0),make(70,0,50,0,0,1)];else{let d=105,m=300,n=2,v=Math.sqrt(G*(m+n)/d);init=[make(-d*n/(m+n),0,m,0,-v*n/(m+n),0),make(d*m/(m+n),0,n,0,v*m/(m+n),1)];if(p==='moving')init.forEach(o=>{o.vx+=12;o.vy-=5})}rebuild();controls();playlabel()}
+function preset(p){earthCloseup=false;massUnit=skyPresets[p]?.massUnit ?? 1;showExperiment(experimentNames.get(p));describePreset(p);clearUndo();chooseSavedExport(null);leaveChallenge();run=started=false;sel=1;if(skyPresets[p]){const setup=skyPresets[p];init=setup.bodies();sel=0;if(setup.physical!==undefined){$('physical').value=setup.physical;$('rv').textContent=setup.physical+'%';collision=setup.collision;toggle('collision',collision,'Kollisjon')}}else if(p==='equal'){let v=Math.sqrt(G*250/260);init=[make(-65,0,250,0,-v,0),make(65,0,250,0,v,1)]}else if(p==='three')init=[make(-75,25,200,3.42,9.4,0),make(75,25,200,3.42,-9.4,1),make(0,-85,150,-7,0,2)];else if(p==='eight'){let L=100,v=Math.sqrt(G*100/L);init=[make(-.97000436*L,.24308753*L,100,.466203685*v,.43236573*v,0),make(.97000436*L,-.24308753*L,100,.466203685*v,.43236573*v,1),make(0,0,100,-.93240737*v,-.86473146*v,2)]}else if(p==='flyby')init=[make(0,0,300,0,0,0),make(-125,55,2,24,0,1)];else if(p==='fall')init=[make(-70,0,250,0,0,0),make(70,0,50,0,0,1)];else{let d=105,m=300,n=2,v=Math.sqrt(G*(m+n)/d);init=[make(-d*n/(m+n),0,m,0,-v*n/(m+n),0),make(d*m/(m+n),0,n,0,v*m/(m+n),1)];if(p==='moving')init.forEach(o=>{o.vx+=12;o.vy-=5})}rebuild();controls();playlabel()}
 function forces(){let a=b.map(()=>[0,0]);for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){let o=b[i],d=b[j],x=d.x-o.x,y=d.y-o.y,r=x*x+y*y+eps,k=G/(r*Math.sqrt(r));a[i][0]+=k*d.m*x;a[i][1]+=k*d.m*y;a[j][0]-=k*o.m*x;a[j][1]-=k*o.m*y}return a}function adaptive(){let dt=.01;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){let o=b[i],d=b[j],r=Math.sqrt((o.x-d.x)**2+(o.y-d.y)**2+eps),v=Math.hypot(o.vx-d.vx,o.vy-d.vy);dt=Math.min(dt,.012*Math.sqrt(r**3/(G*(o.m+d.m))),.025*r/Math.max(v,.001))}return Math.max(.000001,dt)}const collisionCoolingMs = 3000;
 
 function colorChannels(color) {
@@ -490,8 +553,17 @@ function resize() {
   c.width = W * pixelRatio;
   c.height = H * pixelRatio;
   ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
+  if (earthCloseup && !returningToAuto) earthViewCamera();
 }
-new ResizeObserver(resize).observe(c);resize();const point=(x,y)=>[W/2+(x-cx)*base*z,H/2+(y-cy)*base*z];function endpoint(o){let [x,y]=point(o.x,o.y);return [x+o.vx*2.7*base*z,y+o.vy*2.7*base*z]}
+new ResizeObserver(resize).observe(c);resize();const point=(x,y)=>[W/2+(x-cx)*base*z,H/2+(y-cy)*base*z];function velocityArrowScale() {
+  const scale = 2.7*base*z;
+  return earthCloseup ? Math.min(1.5,scale) : scale;
+}
+function endpoint(o) {
+  const [x,y] = point(o.x,o.y);
+  const scale = velocityArrowScale();
+  return [x+o.vx*scale,y+o.vy*scale];
+}
 function drawTrails(focus) {
   if (history.length < 2) return;
 
@@ -501,7 +573,10 @@ function drawTrails(focus) {
 
   ctx.save();
   ctx.lineWidth = 1.2;
+  const earth = earthCloseup && b.find(body => body.earthMoonRole === 'earth');
+  if (earth) focus = earth;
   for (const body of b) {
+    if (body === earth || (earth && !body.earthMoonRole)) continue;
     ctx.strokeStyle = body.color + '99';
     let previousPoint;
     let currentBand = -1;
@@ -510,9 +585,11 @@ function drawTrails(focus) {
       const position = sample.b.find(entry => entry.id === body.id);
       if (!position) continue;
 
+      const origin = earth ? sample.b.find(entry => entry.id === earth.id) : sample.com;
+      if (!origin) continue;
       const nextPoint = point(
-        position.x - sample.com.x + focus.x,
-        position.y - sample.com.y + focus.y
+        position.x - origin.x + focus.x,
+        position.y - origin.y + focus.y
       );
       if (previousPoint) {
         const band = Math.min(bands, Math.floor((i - 0.5) * bands / fadeLength));
@@ -551,7 +628,8 @@ function drawStarfield() {
   ctx.fillRect(0, 0, W, H);
   for (const layer of starLayers) {
     // Compress the background zoom smoothly to keep the density and drawing cost bounded.
-    const scale = 1 + layer.zoomWeight * (z**0.9 - 1);
+    const zoom = earthCloseup ? Math.min(z,1) : z;
+    const scale = 1 + layer.zoomWeight * (zoom**0.9 - 1);
     const offsetX = cx * base * layer.parallax;
     const offsetY = cy * base * layer.parallax;
     const left = Math.floor((offsetX - (W/2 + layer.size)/scale) / layer.spacing);
@@ -579,7 +657,7 @@ function drawStarfield() {
   }
 }
 
-function draw(){const now=performance.now();drawStarfield();const q=target();drawTrails(com());for(let o of b){let [x,y]=point(o.x,o.y),r=Math.max(real?.5:2,(real?phys(o):rad(o))*base*z),active=o===b[sel];const heat = collisionHeat(o, now);
+function draw(){const now=performance.now();drawStarfield();const q=target();drawTrails(com());for(let o of b){let [x,y]=point(o.x,o.y),r=Math.max(real?.5:o.physicalRadius ? (o.earthMoonRole === 'earth' ? 5 : 3) : 2,(real?phys(o):rad(o))*base*z),active=o===b[sel];const heat = collisionHeat(o, now);
   const color = heat > 0 ? hexColor(o.mixedColor.map(channel => channel + (255 - channel) * heat)) : o.color;
   if (!real || heat > 0) {
     const glowRadius = r * (2.5 + 3 * heat);
@@ -607,12 +685,17 @@ function values() {
   const body = b[sel];
   const speed = Math.hypot(body.vx, body.vy);
   const angle = (Math.atan2(-body.vy,body.vx)*180/Math.PI+360)%360;
-  $('mass').max = Math.max(500, Math.ceil(body.m));
+  const displayedMass = body.m / massUnit;
+  const exponent = Math.log10(displayedMass);
+  $('mass').min = Math.min(-5,Math.floor(exponent));
+  $('mass').max = Math.max(6,Math.ceil(exponent));
+  $('mass').value = exponent;
+  $('mass').setAttribute('aria-valuetext', String(+displayedMass.toPrecision(8)));
+  $('mass-value').value = String(+displayedMass.toPrecision(12)).replace('.',',');
+  $('mass-unit').textContent = massUnit === earthMass ? 'jordmasser' : 'sim. enheter';
   $('speed').max = Math.max(60, Math.ceil(speed));
-  $('mass').value = body.m;
   $('speed').value = speed;
   $('angle').value = angle;
-  $('mv').textContent = body.m;
   $('sv').textContent = speed.toFixed(2);
   $('av').textContent = angle.toFixed(1)+'°';
 }
@@ -711,7 +794,7 @@ function rememberEdit() {
     escape: new Map(escapeEvidence),
     excludedCameraIds, escapeZoomAge,
     history: history.slice(), flashes: flashes.slice(),
-    sel, started, t, acc, cx, cy, z, returningToAuto, E0, Es, collision,
+    sel, started, t, acc, cx, cy, z, returningToAuto, E0, Es, collision, earthCloseup,
     physical: parseFloat($('rv').textContent),
     challenge: challenge && {...challenge},
     challengeStatus: $('challenge-status').textContent
@@ -724,7 +807,8 @@ $('undo').onclick = () => {
   const state = undoState;
   clearUndo();
   ({init, bodies:b, excludedCameraIds, escapeZoomAge, history, flashes,
-    sel, started, t, acc, cx, cy, z, returningToAuto, E0, Es, collision} = state);
+    sel, started, t, acc, cx, cy, z, returningToAuto, E0, Es, collision, earthCloseup} = state);
+  syncEarthView();
   escapeEvidence.clear();
   for (const [id, evidence] of state.escape) escapeEvidence.set(id, evidence);
   drag = pinch = null;
@@ -794,12 +878,25 @@ $('remove').onclick = () => {
   controls();
 };
 
-$('mass').oninput = () => {
-  if (!beginEdit('mass')) return;
-  init[sel].m = +$('mass').value;
+function setMass(displayedMass, control) {
+  if (displayedMass === b[sel].m / massUnit || !beginEdit(control)) return;
+  init[sel].m = displayedMass * massUnit;
   delete init[sel].mixedColor;
   rebuild(true,true);
   values();
+}
+
+$('mass').oninput = () => setMass(+(10 ** +$('mass').value).toPrecision(8), 'mass');
+$('mass-value').onchange = () => {
+  const field = $('mass-value');
+  const value = Number(field.value.trim().replace(',','.'));
+  const min = 10 ** +$('mass').min;
+  const max = 10 ** +$('mass').max;
+  if (Number.isFinite(value) && value >= min && value <= max) setMass(value, null);
+  values();
+};
+$('mass-value').onkeydown = event => {
+  if (event.key === 'Enter') event.currentTarget.blur();
 };
 
 for (const id of ['speed','angle']) $(id).oninput = () => {
@@ -839,7 +936,7 @@ function geometry() {
 }
 
 function adjustView(x, y, zoom, anchorX = x, anchorY = y) {
-  const nextZoom = Math.max(0.05, Math.min(4, zoom));
+  const nextZoom = Math.max(0.05, Math.min(earthCloseup ? Math.max(4,z,120) : 4, zoom));
   cx += (anchorX - W/2)/(base*z) - (x - W/2)/(base*nextZoom);
   cy += (anchorY - H/2)/(base*z) - (y - H/2)/(base*nextZoom);
   z = nextZoom;
@@ -922,12 +1019,13 @@ c.onpointermove = event => {
     body.y = cy+(y-drag.dy-H/2)/(base*z);
   } else {
     const [px, py] = point(body.x,body.y);
-    body.vx = (x-px)/(2.7*base*z);
-    body.vy = (y-py)/(2.7*base*z);
+    body.vx = (x-px)/velocityArrowScale();
+    body.vy = (y-py)/velocityArrowScale();
     const speed = Math.hypot(body.vx,body.vy);
-    if (speed > 60) {
-      body.vx *= 60/speed;
-      body.vy *= 60/speed;
+    const maxSpeed = earthCloseup ? +$('speed').max : 60;
+    if (speed > maxSpeed) {
+      body.vx *= maxSpeed/speed;
+      body.vy *= maxSpeed/speed;
     }
   }
   rebuild(true,true);
@@ -1002,6 +1100,7 @@ $('save').onclick = () => {
     data[name] = {
       init:bodies.map(({collisionTime,...body}) => body),
       physical:$('physical').value,
+      massUnit,
       collision
     };
     localStorage.setItem('gravity-lab',JSON.stringify(data));
@@ -1034,6 +1133,8 @@ $('preset').onchange = $('saved-presets').onchange = event => {
     showExperiment(name);
     describePreset(null);
     clearUndo();
+    earthCloseup = false;
+    massUnit = saved.massUnit === earthMass ? earthMass : 1;
     run = started = false;
     sel = 0;
     init = saved.init.map(({collisionTime,...body}) => ({...body,id:++serial}));

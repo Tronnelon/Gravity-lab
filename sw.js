@@ -1,4 +1,4 @@
-const CACHE = 'gravity-lab-0711';
+const CACHE = 'gravity-lab-0712';
 const ASSETS = [
   './', './index.html', './manifest.json', './icon.png', './music.js', './collision.mp3', './escape.mp3'
 ];

@@ -45,22 +45,51 @@
     parameter.linearRampToValueAtTime(target, now + duration);
   }
 
-  function crossfadeLoop(original) {
-    const overlap = Math.min(Math.round(original.sampleRate * 0.65), Math.floor(original.length / 4));
-    const length = original.length - overlap;
-    const loop = context.createBuffer(original.numberOfChannels, length, original.sampleRate);
+  function renderAmbientLoop() {
+    const duration = 32;
+    const sampleRate = 24000;
+    const OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const studio = new OfflineContext(2, duration * sampleRate, sampleRate);
+    const chords = [[45, 52, 60, 64, 71], [41, 48, 57, 60, 67],
+      [48, 55, 59, 64, 74], [43, 50, 57, 62, 69]];
+    const master = studio.createGain();
+    master.gain.value = 0.85;
+    master.connect(studio.destination);
 
-    for (let channel = 0; channel < original.numberOfChannels; channel++) {
-      const input = original.getChannelData(channel);
-      const output = loop.getChannelData(channel);
-      output.set(input.subarray(overlap, length));
-      for (let i = 0; i < overlap; i++) {
-        const mix = i / Math.max(1, overlap - 1);
-        output[length - overlap + i] = input[length + i] * (1 - mix) + input[i] * mix;
-      }
-    }
+    chords.forEach((notes, chordIndex) => {
+      const chord = studio.createGain();
+      const center = chordIndex * 8 + 4;
+      const envelope = Float32Array.from({length:257}, (_, i) => {
+        const time = duration * i / 256;
+        const distance = Math.abs(time - center);
+        const aroundLoop = Math.min(distance, duration - distance);
+        return aroundLoop < 8 ? (1 + Math.cos(Math.PI * aroundLoop / 8)) / 2 : 0;
+      });
+      chord.gain.setValueCurveAtTime(envelope, 0, duration);
+      chord.connect(master);
 
-    return loop;
+      notes.forEach((note, index) => {
+        const frequency = 440 * 2**((note - 69) / 12);
+        for (const [ratio, strength] of [[1, 1], [2.002, 0.16], [3, 0.045]]) {
+          const tone = studio.createOscillator();
+          // Use whole cycles per loop so the ends meet at the same phase.
+          tone.frequency.value = Math.round(frequency * ratio * duration) / duration;
+          const voice = studio.createGain();
+          voice.gain.value = (index === 0 ? 0.10 : 0.047) * strength;
+          tone.connect(voice);
+          if (studio.createStereoPanner) {
+            const pan = studio.createStereoPanner();
+            pan.pan.value = [0, -0.52, 0.52, -0.32, 0.32][index];
+            voice.connect(pan).connect(chord);
+          } else {
+            voice.connect(chord);
+          }
+          tone.start(0);
+          tone.stop(duration);
+        }
+      });
+    });
+    return studio.startRendering();
   }
 
   const effects = {
@@ -121,10 +150,7 @@
       clearTimeout(stopTimer);
       for (const [name, effect] of Object.entries(effects)) void loadEffect(name, effect);
       if (!source) {
-        bufferPromise ??= fetch('./deep-space-drift.m4a').then(async response => {
-          if (!response.ok) throw new Error('Could not load music');
-          return crossfadeLoop(await context.decodeAudioData(await response.arrayBuffer()));
-        }).catch(error => {
+        bufferPromise ??= renderAmbientLoop().catch(error => {
           bufferPromise = undefined;
           throw error;
         });

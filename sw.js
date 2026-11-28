@@ -1,6 +1,6 @@
-const CACHE = 'gravity-lab-076';
+const CACHE = 'gravity-lab-077';
 const ASSETS = [
-  './', './index.html', './manifest.json', './icon.png', './music.js', './deep-space-drift.m4a', './collision.mp3', './escape.mp3'
+  './', './index.html', './manifest.json', './icon.png', './music.js', './collision.mp3', './escape.mp3'
 ];
 
 self.addEventListener('install', event => {
@@ -8,7 +8,9 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(caches.keys().then(names => Promise.all(names
+    .filter(name => /^gravity-lab-\d+$/.test(name) && name !== CACHE)
+    .map(name => caches.delete(name)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', event => {

@@ -1,8 +1,24 @@
-<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080e1b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Gravity Lab 0.7.15</title><style>
+<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080e1b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Gravity Lab 0.7.16</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overscroll-behavior:none;background:#080e1b;color:#e8efff;font:14px system-ui}body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);overflow:hidden}header,.row{display:flex;align-items:center;gap:6px;margin:5px 0}header{justify-content:space-between}header strong{font-size:20px}small,output{color:#a9bad3}canvas{flex:1;min-height:100px;width:100%;touch-action:none;background:#030711;border-radius:12px}button,select{background:#202e45;color:inherit;border:1px solid #394b65;border-radius:8px;padding:9px;font:inherit;min-width:0}button.active{background:#285e9e} .row>*{flex:1} .panel{background:#111d30;border-radius:10px;padding:7px}label{display:grid;grid-template-columns:70px 1fr 58px;align-items:center;gap:6px;min-height:30px}input{width:100%;min-width:0;accent-color:#79baff}output{text-align:right;font-variant-numeric:tabular-nums} [hidden]{display:none!important}#stats{display:flex;justify-content:space-between;font-size:11px;color:#a9bad3;padding:5px}#objects{overflow:auto}#objects button{white-space:nowrap}#play{background:#2867b2} .hint{font-size:11px;color:#a9bad3}header .header-actions{display:flex;align-items:center;gap:6px}
 #music-toggle{padding:5px 8px}#music-toggle svg{display:block;width:18px;height:18px}#music-toggle[aria-pressed="false"] .sound-waves,#music-toggle[aria-pressed="true"] .sound-off{display:none}
 #undo:disabled{opacity:.45}
-</style></head><body><header><strong>Gravity Lab <small>0.7.15</small></strong><div class="header-actions"><button id="music-toggle" type="button" aria-label="Lyd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m16 10 4 4m0-4-4 4"/></svg></button><button id="hide">Skjul panel</button></div></header><canvas id="space"></canvas><section id="challenge-box" class="panel" hidden><strong id="challenge-title"></strong> <span id="challenge-record" class="hint"></span><div id="challenge-status" class="hint" aria-live="polite"></div><button id="challenge-retry" hidden>Prøv igjen</button></section><div id="stats"></div><div class="row"><button id="reset">↺ Reset</button><button id="play">▶ Start</button><button id="add">＋ Objekt</button><button id="undo" type="button" disabled>Angre</button></div><div id="panel"><div class="row" id="tabs"><button data-tab="object" class="active">Objekt</button><button data-tab="physics">Fysikk</button><button data-tab="lab">Forsøk</button></div><section class="panel" id="object"><div class="row" id="objects"></div><label>Masse<input id="mass" type="range" min="1" max="500"><output id="mv"></output></label><label>Fart<input id="speed" type="range" min="0" max="60" step=".01"><output id="sv"></output></label><label>Retning<input id="angle" type="range" min="0" max="360" step=".1"><output id="av"></output></label><div class="row"><button id="remove">Fjern valgt</button></div><div class="hint">Dra objektet eller pilspissen for å redigere. Dra tomrom for å flytte utsnittet. Bruk to fingre eller rullehjulet for å zoome før start eller i pause.</div></section><section class="panel" id="physics" hidden><label>Radius<input id="physical" type="range" min="1" max="100" value="10"><output id="rv">10%</output></label><div class="row"><button id="collision">Kollisjon: på</button><button id="real">Fysisk størrelse: av</button></div><div class="hint">Velocity Verlet · Adaptivt tidssteg · Forenklede enheter</div></section><section class="panel" id="lab" hidden><div class="row"><button id="challenge-orbit">Perfekt bane</button><button id="challenge-stars">Tre stjerner, ingen kollisjon</button></div><div class="row"><select id="preset" aria-label="Velg forsøk"><option value="" selected disabled>Velg forsøk</option><optgroup label="Ferdige forsøk"><option value="intro">Kollisjon og unnslipning</option><option value="binary">Stjerne og planet</option><option value="moving">Solsystem i bevegelse</option><option value="equal">Dobbeltstjerne</option><option value="three">Trelegemeproblem</option><option value="eight">Åttetallsbane</option><option value="imperfect-eight">Uperfekt åttetall</option><option value="flyby">Nærpassering</option><option value="fall">Fritt fall</option><option value="solar">Solsystemet</option><option value="regulus">Regulus</option><option value="dance">Ny dansepartner</option><option value="jupiter">Jupiter og fire måner</option><option value="sirius">Sirius A og B</option></optgroup><optgroup id="saved-presets" label="Lagrede forsøk" hidden></optgroup></select></div><div id="preset-description" class="hint" hidden></div><div class="row"><button id="save">Lagre forsøk</button><button id="export-saved" hidden>Kopier lagret forsøk</button></div><div id="notice" class="hint" role="status"></div><textarea id="export-data" aria-label="Forsøksdata" rows="3" style="width:100%" readonly hidden></textarea><details class="hint"><summary>Lydkreditering</summary><p class="hint">Bakgrunnsmusikken er synthesizert for Gravity Lab uten eksterne samples og kan gjenbrukes under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p><p class="hint">Kollisjon: <a href="https://freesound.org/people/unfa/sounds/259300/">Huge Explosion</a> av unfa (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>), klippet og dempet. Unnslipning: <a href="https://freesound.org/people/Leadershinji/sounds/701509/">Pilot_EscapeVeloci.wav</a> av Leadershinji (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), filtrert, dempet og konvertert til mono MP3. Originalfilen krediterer også Georg Scharfenberg og Sascha Knieling.</p></details></section></div><label>Volum<input id="music-volume" type="range" min="0" max="100" value="30"><output id="music-level" for="music-volume">30 %</output></label><div id="music-status" class="hint" role="status" hidden></div><label>Tid<input id="time" type="range" min=".25" max="8" step=".25" value="1"><output id="tv">1×</output></label><script>
+#main-actions{gap:8px;margin-bottom:2px}
+#main-actions button,#edit-actions button{min-height:44px}
+#main-actions #play{flex:2;background:#8ec5ff;color:#091929;border-color:#8ec5ff;font-weight:700}
+#open-experiments[aria-expanded="true"]{border-color:#8ec5ff;background:#1c3551}
+#edit-actions button{background:#131e30}
+#active-experiment{margin:6px 0 0;font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#opening-hint{margin:2px 0 4px;font-size:13px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #8ec5ff;outline-offset:2px}
+#panel{min-height:0;max-height:42dvh;overflow:auto;padding:0 2px 3px}
+#lab .experiment-group{padding:10px 4px}
+#lab .experiment-group + .experiment-group{border-top:1px solid #334762}
+#lab h2,#lab summary{margin:0 0 5px;font-size:14px;font-weight:650}
+#lab details:not([open]) summary{margin:0}
+#lab select{width:100%;min-height:44px}
+#lab button{min-height:44px}
+#lab .challenge-list{display:grid;gap:6px}
+</style></head><body><header><strong>Gravity Lab <small>0.7.16</small></strong><div class="header-actions"><button id="music-toggle" type="button" aria-label="Lyd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z"/><path class="sound-waves" d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-off" d="m16 10 4 4m0-4-4 4"/></svg></button><button id="hide">Skjul panel</button></div></header><canvas id="space"></canvas><section id="challenge-box" class="panel" hidden><strong id="challenge-title"></strong> <span id="challenge-record" class="hint"></span><div id="challenge-status" class="hint" aria-live="polite"></div><button id="challenge-retry" hidden>Prøv igjen</button></section><div id="active-experiment"></div><p id="opening-hint" class="hint" hidden>Se etter en kollisjon og et objekt som unnslipper.</p><div id="stats"></div><div class="row" id="main-actions"><button id="play">▶ Start</button><button id="open-experiments" type="button" aria-expanded="false" aria-controls="lab">Forsøk</button></div><div class="row" id="edit-actions"><button id="reset">Til start</button><button id="add">＋ Objekt</button><button id="undo" type="button" disabled>Angre</button></div><div id="panel"><div class="row" id="tabs"><button data-tab="object" class="active">Objekt</button><button data-tab="physics">Fysikk</button></div><section class="panel" id="object"><div class="row" id="objects"></div><label>Masse<input id="mass" type="range" min="1" max="500"><output id="mv"></output></label><label>Fart<input id="speed" type="range" min="0" max="60" step=".01"><output id="sv"></output></label><label>Retning<input id="angle" type="range" min="0" max="360" step=".1"><output id="av"></output></label><div class="row"><button id="remove">Fjern valgt</button></div><div class="hint">Dra objektet eller pilspissen for å redigere. Dra tomrom for å flytte utsnittet. Bruk to fingre eller rullehjulet for å zoome før start eller i pause.</div></section><section class="panel" id="physics" hidden><label>Radius<input id="physical" type="range" min="1" max="100" value="10"><output id="rv">10%</output></label><div class="row"><button id="collision">Kollisjon: på</button><button id="real">Fysisk størrelse: av</button></div><div class="hint">Velocity Verlet · Adaptivt tidssteg · Forenklede enheter</div></section><section class="panel" id="lab" hidden><div class="experiment-group"><h2>Ferdige forsøk</h2><select id="preset" aria-label="Velg ferdig forsøk"><option value="" selected disabled>Velg forsøk</option><option value="intro">Kollisjon og unnslipning</option><option value="binary">Stjerne og planet</option><option value="moving">Solsystem i bevegelse</option><option value="equal">Dobbeltstjerne</option><option value="three">Trelegemeproblem</option><option value="eight">Åttetallsbane</option><option value="imperfect-eight">Uperfekt åttetall</option><option value="flyby">Nærpassering</option><option value="fall">Fritt fall</option><option value="solar">Solsystemet</option><option value="regulus">Regulus</option><option value="dance">Ny dansepartner</option><option value="jupiter">Jupiter og fire måner</option><option value="sirius">Sirius A og B</option></select><div id="preset-description" class="hint" hidden></div></div><details class="experiment-group"><summary>Utfordringer</summary><div class="challenge-list"><button id="challenge-orbit">Perfekt bane</button><button id="challenge-stars">Tre stjerner, ingen kollisjon</button></div></details><details class="experiment-group"><summary>Mine forsøk</summary><select id="saved-presets" aria-label="Velg lagret forsøk" hidden></select><div class="row"><button id="save">Lagre forsøk</button><button id="export-saved" hidden>Kopier lagret forsøk</button></div><div id="notice" class="hint" role="status"></div><textarea id="export-data" aria-label="Forsøksdata" rows="3" style="width:100%" readonly hidden></textarea></details><details class="hint experiment-group"><summary>Lydkreditering</summary><p class="hint">Bakgrunnsmusikken er synthesizert for Gravity Lab uten eksterne samples og kan gjenbrukes under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p><p class="hint">Kollisjon: <a href="https://freesound.org/people/unfa/sounds/259300/">Huge Explosion</a> av unfa (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>), klippet og dempet. Unnslipning: <a href="https://freesound.org/people/Leadershinji/sounds/701509/">Pilot_EscapeVeloci.wav</a> av Leadershinji (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), filtrert, dempet og konvertert til mono MP3. Originalfilen krediterer også Georg Scharfenberg og Sascha Knieling.</p></details></section></div><label>Volum<input id="music-volume" type="range" min="0" max="100" value="30"><output id="music-level" for="music-volume">30 %</output></label><div id="music-status" class="hint" role="status" hidden></div><label>Tid<input id="time" type="range" min=".25" max="8" step=".25" value="1"><output id="tv">1×</output></label><script>
 const $=id=>document.getElementById(id),c=$('space'),ctx=c.getContext('2d'),G=100,eps=.0001,colors=['#ffcb6b','#79baff','#ff829a','#87e2b1','#c9a2ff','#ff9b64','#dce77b','#72e3e6','#a3a4ff'];let init=[],b=[],sel=1,run=false,started=false,t=0,acc=0,last=0,W=360,H=340,base=1,z=1,cx=0,cy=0,returningToAuto=false,collision=true,real=false,history=[],flashes=[],E0=0,Es=1,serial=0,drag=null,pts=new Map(),pinch=null;
 const rad=o=>3+Math.cbrt(o.m)*1.55,phys=o=>rad(o)*+$('physical').value/100,make=(x,y,m,vx,vy,i)=>({x,y,m,vx,vy,id:++serial,color:colors[i%colors.length]});const escapeEvidence = new Map();
 
@@ -241,6 +257,14 @@ function orbitingSystem(name, mass, companions) {
   return group;
 }
 
+let activeExperiment = '';
+const experimentNames = new Map(Array.from($('preset').options, option => [option.value, option.textContent]));
+
+function showExperiment(name) {
+  activeExperiment = name;
+  $('active-experiment').textContent = name;
+}
+
 function describePreset(choice) {
   const description = skyPresets[choice]?.description;
   $('preset-description').textContent = description ?? '';
@@ -305,6 +329,7 @@ function selectChallenge(kind) {
     if (stored !== null && Number.isFinite(Number(stored))) best = Number(stored);
   } catch {}
   challenge = {kind,best};
+  showExperiment(challenges[kind].title);
   rebuild();
   controls();
   tab('object');
@@ -407,7 +432,7 @@ $('challenge-retry').onclick = () => {
   tab('object');
 };
 
-function preset(p){clearUndo();chooseSavedExport(null);leaveChallenge();run=started=false;sel=1;if(skyPresets[p]){const setup=skyPresets[p];init=setup.bodies();sel=0;if(setup.physical!==undefined){$('physical').value=setup.physical;$('rv').textContent=setup.physical+'%';collision=setup.collision;toggle('collision',collision,'Kollisjon')}}else if(p==='equal'){let v=Math.sqrt(G*250/260);init=[make(-65,0,250,0,-v,0),make(65,0,250,0,v,1)]}else if(p==='three')init=[make(-75,25,200,3.42,9.4,0),make(75,25,200,3.42,-9.4,1),make(0,-85,150,-7,0,2)];else if(p==='eight'){let L=100,v=Math.sqrt(G*100/L);init=[make(-.97000436*L,.24308753*L,100,.466203685*v,.43236573*v,0),make(.97000436*L,-.24308753*L,100,.466203685*v,.43236573*v,1),make(0,0,100,-.93240737*v,-.86473146*v,2)]}else if(p==='flyby')init=[make(0,0,300,0,0,0),make(-125,55,2,24,0,1)];else if(p==='fall')init=[make(-70,0,250,0,0,0),make(70,0,50,0,0,1)];else{let d=105,m=300,n=2,v=Math.sqrt(G*(m+n)/d);init=[make(-d*n/(m+n),0,m,0,-v*n/(m+n),0),make(d*m/(m+n),0,n,0,v*m/(m+n),1)];if(p==='moving')init.forEach(o=>{o.vx+=12;o.vy-=5})}rebuild();controls();playlabel()}
+function preset(p){showExperiment(experimentNames.get(p));describePreset(p);clearUndo();chooseSavedExport(null);leaveChallenge();run=started=false;sel=1;if(skyPresets[p]){const setup=skyPresets[p];init=setup.bodies();sel=0;if(setup.physical!==undefined){$('physical').value=setup.physical;$('rv').textContent=setup.physical+'%';collision=setup.collision;toggle('collision',collision,'Kollisjon')}}else if(p==='equal'){let v=Math.sqrt(G*250/260);init=[make(-65,0,250,0,-v,0),make(65,0,250,0,v,1)]}else if(p==='three')init=[make(-75,25,200,3.42,9.4,0),make(75,25,200,3.42,-9.4,1),make(0,-85,150,-7,0,2)];else if(p==='eight'){let L=100,v=Math.sqrt(G*100/L);init=[make(-.97000436*L,.24308753*L,100,.466203685*v,.43236573*v,0),make(.97000436*L,-.24308753*L,100,.466203685*v,.43236573*v,1),make(0,0,100,-.93240737*v,-.86473146*v,2)]}else if(p==='flyby')init=[make(0,0,300,0,0,0),make(-125,55,2,24,0,1)];else if(p==='fall')init=[make(-70,0,250,0,0,0),make(70,0,50,0,0,1)];else{let d=105,m=300,n=2,v=Math.sqrt(G*(m+n)/d);init=[make(-d*n/(m+n),0,m,0,-v*n/(m+n),0),make(d*m/(m+n),0,n,0,v*m/(m+n),1)];if(p==='moving')init.forEach(o=>{o.vx+=12;o.vy-=5})}rebuild();controls();playlabel()}
 function forces(){let a=b.map(()=>[0,0]);for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){let o=b[i],d=b[j],x=d.x-o.x,y=d.y-o.y,r=x*x+y*y+eps,k=G/(r*Math.sqrt(r));a[i][0]+=k*d.m*x;a[i][1]+=k*d.m*y;a[j][0]-=k*o.m*x;a[j][1]-=k*o.m*y}return a}function adaptive(){let dt=.01;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){let o=b[i],d=b[j],r=Math.sqrt((o.x-d.x)**2+(o.y-d.y)**2+eps),v=Math.hypot(o.vx-d.vx,o.vy-d.vy);dt=Math.min(dt,.012*Math.sqrt(r**3/(G*(o.m+d.m))),.025*r/Math.max(v,.001))}return Math.max(.000001,dt)}const collisionCoolingMs = 3000;
 
 function colorChannels(color) {
@@ -611,6 +636,7 @@ function controls() {
 }
 
 function playlabel() {
+  $('opening-hint').hidden = started || activeExperiment !== experimentNames.get('intro');
   $('undo').disabled = run || !undoState;
   $('play').textContent = run ? 'Ⅱ Pause' : started ? '▶ Fortsett' : '▶ Start';
 }
@@ -618,14 +644,26 @@ function playlabel() {
 function panel(hidden) {
   $('panel').hidden = hidden;
   $('hide').textContent = hidden ? 'Vis panel' : 'Skjul panel';
+  updateExperimentButton();
 }
 
 function tab(name) {
   for (const id of ['object','physics','lab']) $(id).hidden = id !== name;
   document.querySelectorAll('[data-tab]').forEach(button => button.classList.toggle('active',button.dataset.tab === name));
+  updateExperimentButton();
 }
 
 document.querySelectorAll('[data-tab]').forEach(button => button.onclick = () => tab(button.dataset.tab));
+function updateExperimentButton() {
+  $('open-experiments').setAttribute('aria-expanded', String(!$('panel').hidden && !$('lab').hidden));
+}
+
+$('open-experiments').onclick = () => {
+  const open = !$('panel').hidden && !$('lab').hidden;
+  tab(open ? 'object' : 'lab');
+  panel(false);
+  if (!open) $('panel').scrollTop = 0;
+};
 $('hide').onclick = () => panel(!$('panel').hidden);
 let selectedBodyId;
 $('play').onclick = () => {
@@ -942,7 +980,8 @@ function savedExperiments() {
 
 function showSavedExperiments() {
   const group = $('saved-presets');
-  group.replaceChildren();
+  group.replaceChildren(new Option('Velg lagret forsøk', '', true, true));
+  group.options[0].disabled = true;
   try {
     for (const name of Object.keys(savedExperiments())) {
       const option = document.createElement('option');
@@ -951,7 +990,7 @@ function showSavedExperiments() {
       group.append(option);
     }
   } catch {}
-  group.hidden = !group.children.length;
+  group.hidden = group.options.length === 1;
 }
 
 $('save').onclick = () => {
@@ -974,12 +1013,12 @@ $('save').onclick = () => {
   }
 };
 
-$('preset').onchange = () => {
-  const choice = $('preset').value;
-  $('preset').value = '';
+$('preset').onchange = $('saved-presets').onchange = event => {
+  const select = event.currentTarget;
+  const choice = select.value;
+  select.value = '';
   if (!choice) return;
   $('notice').textContent = '';
-  describePreset(choice);
   if (!choice.startsWith('saved:')) {
     preset(choice);
     panel(false);
@@ -992,6 +1031,8 @@ $('preset').onchange = () => {
     if (!Array.isArray(saved?.init) || !saved.init.length) throw Error('Ugyldig forsøk');
     chooseSavedExport(name);
     leaveChallenge();
+    showExperiment(name);
+    describePreset(null);
     clearUndo();
     run = started = false;
     sel = 0;
